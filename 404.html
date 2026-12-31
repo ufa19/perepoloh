@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru" class="ph">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1240">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <title>Новогодний переполох — пульт</title>
+  <link rel="icon" href="/perepoloh/img/logo.svg">
+  <link rel="preload" href="/perepoloh/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/perepoloh/fonts/nunito-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/perepoloh/css/theme.css?v=ca92c8a6e6">
+  <link rel="stylesheet" href="/perepoloh/css/phone.css?v=ca92c8a6e6">
+  <link rel="stylesheet" href="/perepoloh/css/phone-app.css?v=ca92c8a6e6">
+  <script>globalThis.PEREPOLOH_WS = "wss://unfreeze-ageless-atonable.ngrok-free.dev/ws";</script>
+  <script type="module" src="/perepoloh/js/phone/main.js?v=ca92c8a6e6"></script>
+</head>
+<!-- Владелец: поток C. Каркас по ARCHITECTURE.md §7: id не менять. -->
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="sky__aurora"></div><div class="sky__stars"></div><div class="sky__snow"></div><div class="sky__hills"></div>
+  </div>
+  <!-- Содержимое .ph-app полностью рендерит phone/main.js по state.screen -->
+  <div class="ph-app" id="app">
+    <main class="ph-main"><div class="ph-watch"><div class="ph-watch__tv">📺</div><h1 class="ph-title">Подключаемся<span class="ph-dots"></span></h1></div></main>
+  </div>
+  <!-- Оверлеи поверх экрана -->
+  <div class="ph-offline" id="offline" role="status" hidden><span>📶 Связь пропала. Подключаемся<span class="ph-dots"></span></span></div>
+  <div class="pause" id="pause" role="dialog" aria-label="Пауза" hidden>
+    <div><div class="pause__flake" aria-hidden="true">❄️</div><h2 class="pause__title">Пауза</h2><p class="pause__text">Пломбир пошёл за мандаринами.<br>Не убирай телефон далеко!</p></div>
+  </div>
+  <noscript>Нужен браузер с JavaScript.</noscript>
+</body>
+</html>

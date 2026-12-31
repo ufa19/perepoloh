@@ -1,0 +1,184 @@
+/* Телефон: дополнения к phone.css — ландшафт, планшеты, длинные тексты, экранная клавиатура.
+   ВЛАДЕЛЕЦ: поток C. См. docs/ARCHITECTURE.md §9.2. phone.css/theme.css не редактировать.
+   Экран — в атрибуте .ph-app[data-screen] (ставит phone/main.js). */
+
+/* ---------- 1. Общее --------------------------------------------------- */
+html.ph { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--sky-0); }
+html.ph { overflow-x: hidden; }
+/* Широкая кнопка с общим pop-in (scale 1.08) на миг вылезает за край экрана — свой, мягче */
+.ph-answer { animation-name: ph-pop; }
+@keyframes ph-pop { 0% { transform: scale(.88); opacity: 0; } 70% { transform: scale(1.015); opacity: 1; } 100% { transform: none; } }
+.ph button { -webkit-touch-callout: none; touch-action: manipulation; }
+/* Долю времени пишет rAF на каждом кадре — CSS-переход только отставал бы */
+.ph-timer .timer-bar__fill { transition: none; }
+/* Держит экран включённым (haptics.js): во весь экран, но под фоном и не видно */
+.ph-nosleep { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: .01; pointer-events: none; }
+
+.ph-head__num { display: inline-block; }
+.ph-head__num.is-pop { animation: count-pop .6s var(--ease-back); }
+.ph-main > *, .ph-app > * { min-width: 0; }
+.ph-main { width: 100%; }
+.ph-title, .ph-sub, .ph-result__title, .ph-result__place, .ph-place__title, .ph-place__delta, .ph-sent__choice { max-width: 100%; overflow-wrap: anywhere; }
+.ph-result__points.is-minus { color: #ff9db0; text-shadow: none; }
+.ph-right { color: var(--text); }
+.ph-unit { color: var(--text); white-space: nowrap; }
+
+/* Список финала прокручивается сам, «Готово» всегда на виду → высота экрана фиксирована */
+.ph-app[data-screen="final"] { height: 100vh; height: 100dvh; min-height: 0; }
+
+/* Нажатое — заблокировано */
+.ph-gifts.is-locked .ph-gift, .ph-keypad.is-locked .ph-key, .ph-toggles.is-locked .ph-toggle { pointer-events: none; }
+.btn.is-disabled { pointer-events: auto; }          /* «Я в игре!» подсказывает, чего не хватает */
+.ph-emoji-grid + *, .ph-note { margin: 0; }
+.ph-note { padding: 10px 14px; border-radius: 14px; background: var(--glass-strong); border: 2px solid var(--aurora-1); font-size: 16px; line-height: 1.25; text-align: center; }
+.ph-emoji > span { display: block; }
+.ph-watch__cat { display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; font-size: 72px; background: radial-gradient(circle at 35% 28%, #fff, #d8e9fc 60%, #9fc3ea); box-shadow: 0 0 0 5px var(--gold), var(--glow-gold); }   /* светлый круг: 🎼 и ⚽ на тёмном не видны */
+.ph-nowrap { white-space: nowrap; }
+
+/* ---------- 2. Длинные тексты ------------------------------------------ */
+.ph-answer.is-long  .ph-answer__text { font-size: clamp(15px, 4.4vw, 18px); }
+.ph-answer.is-xlong .ph-answer__text { font-size: clamp(14px, 3.9vw, 16px); }
+.ph-toggle.is-long, .ph-toggle.is-xlong { font-size: 15px; line-height: 1.1; }
+.ph-toggle.is-xlong { font-size: 14px; }
+.ph-toggle__text { min-width: 0; }
+.ph-sent__choice.is-long { font-size: 18px; } .ph-sent__choice.is-xlong { font-size: 16px; }
+.ph-blitz__statement.is-xlong { font-size: clamp(16px, 4.5vw, 18px); }
+.ph-num-display.is-long { font-size: 36px; }
+.ph-sent__badge--num.is-long { font-size: 34px; }
+.ph-players .token { flex: none; }
+
+/* ---------- 3. Очень низкие экраны (iPhone SE в Safari с панелями ≈ 375×553) ---------- */
+@media (max-height: 600px) and (orientation: portrait) {
+  .ph-app { gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .ph-main { gap: 8px; }
+  .ph-head { min-height: 40px; } .ph-head .token { --size: 34px; }
+  .ph-timer { height: 10px; }
+  .ph-logo { width: 150px; }
+  .ph-emoji { height: 58px; } .ph-emoji-grid { gap: 8px; }
+  .ph-field { gap: 5px; }
+  .ph-me { gap: 8px; } .ph-me .token { --size: 80px; }
+  .ph-vip { padding: 12px; gap: 8px; }
+  .ph-num-display { height: 52px; font-size: 32px; }
+  .ph-app[data-screen="numeric"] .ph-kicker { display: none; }
+  .ph-keypad { gap: 7px; }
+  .ph-foot .btn--lg { min-height: 56px; }
+  .ph-tf__btn { min-height: 96px; } .ph-tf__icon { font-size: 44px; } .ph-tf__btn { font-size: 26px; }
+  .ph-blitz__statement { padding: 10px 14px; }
+  .ph-toggle { min-height: 58px; }
+  .ph-topic { min-height: 68px; }
+}
+
+/* ---------- 4. Открыта экранная клавиатура (только поле имени) ---------- */
+.kb-open .ph-app { position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh); min-height: 0; padding-top: 10px; padding-bottom: 10px; gap: 8px; }
+.kb-open .ph-logo, .kb-open .ph-note { display: none; }
+.kb-open .ph-main { overflow-y: auto; }
+.kb-open .ph-foot .btn--ghost { display: none; }
+.kb-open .ph-foot .btn--lg { min-height: 56px; }
+
+/* ---------- 5. Ландшафт: телефон на боку и планшет ---------------------- */
+@media (orientation: landscape) and (min-width: 560px) {
+  .ph-app { gap: 10px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .ph-main { gap: 10px; }
+  .ph-head { min-height: 36px; } .ph-head .token { --size: 32px; } .ph-head__score { padding: 4px 12px; } .ph-head .mult { height: 2.2em; }
+  .ph-timer { height: 8px; }
+  .ph-title { font-size: 22px; }
+
+  /* 4 ответа — 2×2, как на ТВ */
+  .ph-answers { grid-template: repeat(2, minmax(72px, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ph-answer__text { font-size: 18px; } .ph-answer.is-long .ph-answer__text { font-size: 17px; } .ph-answer.is-xlong .ph-answer__text { font-size: 15px; }
+
+  /* Темы — три карточки в ряд */
+  .ph-topics { flex-direction: row; } .ph-topics > li { flex: 1; min-width: 0; display: flex; }
+  .ph-topic { flex-direction: column; justify-content: center; text-align: center; gap: 8px; padding: 12px 8px; min-height: 132px; }
+  .ph-topic__name { flex: none; width: 100%; font-size: 16px; overflow-wrap: anywhere; hyphens: auto; }
+  .ph-topic__emoji { width: 52px; height: 52px; font-size: 30px; }
+  .ph-topic[aria-pressed="true"]::after { position: absolute; top: 8px; right: 8px; } .ph-topic { position: relative; }
+
+  /* Правда | Ложь */
+  .ph-tf { grid-template: 1fr / 1fr 1fr; } .ph-tf__btn { min-height: 96px; font-size: 28px; } .ph-tf__icon { font-size: 44px; }
+  .ph-blitz__statement { padding: 10px 16px; font-size: 18px; }
+
+  /* Иконка слева, текст справа */
+  .ph-result, .ph-sent, .ph-place, .ph-watch { display: grid; grid-template-columns: auto minmax(0, max-content); justify-content: center; align-content: center; align-items: center; justify-items: start; column-gap: 32px; row-gap: 0; text-align: left; }
+  .ph-result > *, .ph-sent > *, .ph-place > *, .ph-watch > * { grid-column: 2; margin-block: 4px; text-align: left; }
+  .ph-result > :first-child, .ph-sent > :first-child, .ph-place > :first-child, .ph-watch > :first-child { grid-column: 1; grid-row: 1 / span 8; align-self: center; text-align: center; }
+  .ph-result__title { font-size: 28px; } .ph-result__points { font-size: 36px; }
+  .ph-result__icon { width: 120px; height: 120px; font-size: 66px; }
+  .ph-sent__badge { width: 112px; height: 112px; } .ph-sent__badge--num { width: auto; height: 100px; }
+  .ph-place__medal { font-size: 88px; }
+  .ph-watch .token { --size: 112px; margin: 8px; }
+  .ph-host-mini { display: none; }
+
+  /* Лобби: я слева, карточка VIP справа */
+  .ph-app[data-screen="lobbyVip"] { display: grid; column-gap: 24px; grid-template: "me vip" 1fr "foot vip" auto / minmax(0, 1fr) minmax(0, 1.05fr); }
+  .ph-app[data-screen="lobbyVip"] .ph-main { display: contents; } .ph-app[data-screen="lobbyVip"] .ph-foot { grid-area: foot; } .ph-app[data-screen="lobbyVip"] .ph-foot .btn { font-size: 15px; padding-inline: .8em; }
+  .ph-app[data-screen="lobbyVip"] .ph-me { grid-area: me; justify-content: center; } .ph-vip { grid-area: vip; align-self: center; }
+  .ph-vip .btn { white-space: nowrap; font-size: 18px; min-height: 64px; padding-inline: .8em; }
+  .ph-me { gap: 8px; } .ph-me .token { --size: 88px; }
+
+  /* Мешок */
+  .ph-sack { display: none; }
+  .ph-gifts { width: min(100%, 560px); margin-inline: auto; } .ph-gift { aspect-ratio: auto; height: clamp(104px, 34vh, 180px); font-size: 60px; }
+  .ph-gift-legend { width: min(100%, 560px); margin-inline: auto; } .ph-gift-legend li { padding: 5px 4px; }
+  .ph-gift-result { flex-direction: row; justify-content: center; gap: 20px; }
+  .ph-gift__label { bottom: 6px; }
+
+  /* «Ближе всех»: слева число и «Отправить», справа клавиатура на всю высоту */
+  .ph-app[data-screen="numeric"] {
+    display: grid; column-gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto auto 1fr auto auto 1fr auto;
+    grid-template-areas: "head pad" "timer pad" ". pad" "hint pad" "num pad" ". pad" "send pad";
+  }
+  .ph-app[data-screen="numeric"] .ph-head { grid-area: head; } .ph-app[data-screen="numeric"] .ph-timer { grid-area: timer; }
+  .ph-app[data-screen="numeric"] .ph-main, .ph-app[data-screen="numeric"] .ph-foot { display: contents; }
+  .ph-app[data-screen="numeric"] .ph-kicker { display: none; }
+  .ph-app[data-screen="numeric"] .ph-hint { grid-area: hint; } .ph-num-display { grid-area: num; height: 76px; font-size: 40px; } .ph-num-display.is-long { font-size: 30px; }
+  .ph-app[data-screen="numeric"] .btn { grid-area: send; min-height: 60px; }
+  .ph-keypad { grid-area: pad; grid-template-rows: repeat(4, minmax(56px, 1fr)); gap: 8px; }
+  .ph-key { height: 100%; }
+
+  /* Вход: слева имя и кнопка, справа звери */
+  .ph-app[data-screen="join"]:has(.ph-input) {
+    display: grid; column-gap: 28px; row-gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas: "logo zoo" "note zoo" "name zoo" ". zoo" "foot zoo";
+  }
+  .ph-app[data-screen="join"] .ph-main--top { display: contents; }
+  .ph-logo { grid-area: logo; width: min(170px, 60%); margin: 0 auto; }
+  .ph-note { grid-area: note; padding: 6px 12px; font-size: 15px; }
+  .ph-field--name { grid-area: name; } .ph-field--zoo { grid-area: zoo; }
+  .ph-app[data-screen="join"] .ph-foot { grid-area: foot; }
+  .ph-field--zoo .ph-emoji-grid { flex: 1; grid-template-rows: repeat(3, minmax(56px, 1fr)); gap: 10px; }
+  .ph-emoji { aspect-ratio: auto; height: 100%; font-size: 34px; }
+  .ph-foot .btn--lg { min-height: 60px; }
+
+  /* Финал: вопрос и «Готово» в одной строке, варианты 4×2 */
+  .ph-app[data-screen="final"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 20px; }
+  .ph-app[data-screen="final"] .ph-head, .ph-app[data-screen="final"] .ph-timer, .ph-app[data-screen="final"] .ph-toggles { grid-column: 1 / -1; }
+  .ph-app[data-screen="final"] .ph-kicker { display: none; }
+  .ph-final__q { grid-row: 3; align-self: center; text-align: left; }
+  .ph-app[data-screen="final"] .ph-foot { grid-row: 3; grid-column: 2; } .ph-app[data-screen="final"] .ph-foot .btn { min-height: 56px; min-width: 190px; font-size: 18px; padding-block: .5em; }
+  .ph-toggles { grid-row: 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(max-content, 1fr); gap: 10px; }
+  .ph-toggles > li { display: flex; }
+  .ph-toggle { min-height: 72px; display: block; padding: 6px 8px 6px 10px; font-size: 16px; line-height: 1.15; hyphenate-limit-chars: 12 5 5; }
+  .ph-toggle__box { display: inline-grid; vertical-align: middle; width: 24px; height: 24px; margin: 0 7px 2px 0; border-radius: 7px; font-size: 15px; }
+
+  /* Клавиатура на боку съедает почти всё: оставляем поле и кнопку в одну строку */
+  .kb-open .ph-app[data-screen="join"]:has(.ph-input) { display: flex; flex-direction: row; align-items: flex-end; }
+  .kb-open .ph-field--name { flex: 1; } .kb-open .ph-field--zoo { display: none; }
+
+  .ph .pause__flake { font-size: 56px; } .ph .pause__title { font-size: 32px; margin-top: 6px; } .ph .pause__text { margin-top: 6px; }
+}
+
+/* ---------- 6. Планшеты: то же, но крупнее. zoom масштабирует все px из phone.css разом ---------- */
+@media (min-width: 600px) and (min-height: 700px) and (orientation: portrait) {
+  .ph-app { --z: 1.25; zoom: var(--z); max-width: 560px; margin-inline: auto; min-height: calc(100vh / var(--z)); min-height: calc(100dvh / var(--z)); }
+  .ph-app[data-screen="final"] { height: calc(100vh / var(--z)); height: calc(100dvh / var(--z)); min-height: 0; }
+  .ph-answers { flex: 0 1 620px; margin-block: auto; } .ph-tf { flex: 0 1 460px; margin-block: auto; }
+  .ph .pause__title { font-size: 56px; } .ph .pause__text { font-size: 24px; }
+  .ph-offline { left: 50%; right: auto; transform: translateX(-50%); width: min(700px, 94vw); animation: none; font-size: 20px; }
+  .ph-toggle.is-long, .ph-toggle.is-xlong { font-size: 17px; }
+}
+@media (min-width: 800px) and (min-height: 600px) and (orientation: landscape) {
+  .ph-app { --z: 1.3; zoom: var(--z); max-width: 860px; margin-inline: auto; min-height: calc(100vh / var(--z)); min-height: calc(100dvh / var(--z)); }
+  .ph-toggle { font-size: 18px; } .ph-toggle.is-long, .ph-toggle.is-xlong { font-size: 16px; }
+  .ph-app[data-screen="final"] { height: calc(100vh / var(--z)); height: calc(100dvh / var(--z)); min-height: 0; }
+}

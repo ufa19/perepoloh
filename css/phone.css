@@ -1,0 +1,287 @@
+/* ==========================================================================
+   «Новогодний переполох» — телефон-пульт. Подключать после theme.css.
+   Портрет, 360×640 … 430×932, safe-area iPhone. 1rem = 16px.
+   Правило: на телефоне минимум текста; всё главное — на ТВ.
+   Тап-таргеты ≥ 56px (основные ≥ 72px), отступ между ними ≥ 10px.
+   ========================================================================== */
+
+html.ph, .ph body { height: 100%; }
+.ph body { overscroll-behavior: none; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+
+/* Каркас экрана: шапка / контент / низ */
+.ph-app {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 14px;
+  min-height: 100vh; min-height: 100dvh;   /* 100vh — для iOS < 15.4 */
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.ph-app[hidden] { display: none; }
+/* На телефоне фон спокойнее: меньше отвлекает и бережёт батарею */
+.ph .sky__snow { opacity: .45; }
+.ph .sky__snow::after { display: none; }
+.ph .sky__aurora::before, .ph .sky__aurora::after { height: 40%; opacity: .45; }
+.ph .sky__hills { height: 200px; opacity: .55; }
+.ph-main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 0; }
+.ph-main--top { justify-content: flex-start; }
+.ph-foot { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Шапка: я + очки ----------------------------------------- */
+.ph-head { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.ph-head .token { --size: 40px; }
+.ph-head__name { flex: 1; min-width: 0; font-weight: 900; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-head__score {
+  padding: 6px 12px; border-radius: var(--r-pill); background: var(--glass-strong); border: 2px solid var(--glass-line);
+  font-family: var(--font-display); font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.ph-head__score::after { content: " ❄"; color: var(--ice); }
+.ph-head .mult { font-size: 15px; }
+
+/* Таймер-полоса под шапкой */
+.ph-timer { height: 14px; flex: none; }
+
+/* ---------- Типографика --------------------------------------------- */
+.ph-kicker { font-family: var(--font-display); font-weight: 800; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--aurora-1); text-align: center; }
+.ph-title { font-family: var(--font-display); font-weight: 900; font-size: clamp(22px, 6.4vw, 28px); line-height: 1.12; text-align: center; text-wrap: balance; }
+.ph-sub { font-size: 18px; line-height: 1.35; color: var(--text-2); text-align: center; text-wrap: balance; }
+.ph-hint { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; color: var(--text-2); }
+.ph-hint__tv { font-size: 20px; }
+
+/* ---------- Вход: имя + аватар -------------------------------------- */
+.ph-logo { width: min(300px, 82%); margin: 4px auto 0; }
+.ph-field { display: flex; flex-direction: column; gap: 8px; }
+.ph-label { font-weight: 800; font-size: 17px; color: var(--text); padding-left: 4px; }
+.ph-input {
+  width: 100%; height: 60px; padding: 0 18px; border: 3px solid transparent; border-radius: 18px; outline: none;
+  font: 800 22px/1 var(--font-body); color: var(--ink); background: var(--frost-grad);
+  box-shadow: inset 0 -3px 0 rgba(80,120,190,.25), var(--shadow-1);
+  -webkit-user-select: text; user-select: text;
+}
+.ph-input::placeholder { color: #55688f; }
+.ph-input[aria-invalid="true"] { border-color: var(--bad); }
+/* Ошибка под полем: что случилось и что сделать («Имя занято — добавь букву») */
+.ph-error { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #5a1030; border: 2px solid #ff8fa3; font-size: 16px; line-height: 1.25; color: #fff; animation: shake .5s var(--ease-out) backwards; }
+.ph-error::before { content: "!"; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--bad-deep); font-weight: 900; }
+/* Связь пропала: полоса поверх любого экрана, пропадает сама */
+.ph-offline { text-align: center; position: fixed; z-index: 60; left: 12px; right: 12px; top: max(10px, env(safe-area-inset-top)); display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: var(--warn); color: var(--ink); font-size: 16px; font-weight: 900; box-shadow: var(--shadow-2); animation: slide-down var(--dur-md) var(--ease-out) backwards; }
+.ph-input:focus { border-color: var(--gold); box-shadow: var(--glow-gold); }
+
+.ph-emoji-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.ph-emoji {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; min-height: 56px;
+  border-radius: 18px; font-size: clamp(28px, 9vw, 38px); line-height: 1;
+  background: var(--glass); border: 2px solid var(--glass-line);
+  transition: transform var(--dur-xs) var(--ease-out);
+}
+.ph-emoji:active { transform: scale(.92); }
+.ph-emoji[aria-pressed="true"] { background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 60%), var(--c, var(--pc-4)); border-color: #fff; box-shadow: 0 0 0 3px var(--gold), var(--glow-gold); transform: scale(1.04); }
+.ph-emoji:disabled, .ph-emoji.is-taken { border-style: dashed; }
+.ph-emoji.is-taken::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(16, 22, 63, .78); }
+.ph-emoji.is-taken::after { content: "занят"; position: absolute; font: 900 14px/1 var(--font-body); color: #e3e9ff; }
+
+/* ---------- Лобби ----------------------------------------------------- */
+.ph-me { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ph-me .token { --size: 128px; animation: pop-in .6s var(--ease-back) backwards; }
+.ph-me__name { font-family: var(--font-display); font-weight: 900; font-size: clamp(20px, 6.4vw, 28px); text-align: center; overflow-wrap: anywhere; }
+.ph-vip { display: flex; flex-direction: column; gap: 12px; padding: 16px; text-align: center; }
+.ph-vip__label { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; font-size: 18px; color: var(--gold); }
+.ph-players { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.ph-players .token { --size: 36px; }
+.ph-players { gap: 8px; }
+.ph-dots { display: inline-block; width: 1.1em; text-align: left; }   /* ширина постоянна — текст не дёргается */
+.ph-dots::after { content: ""; animation: dots 1.4s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+/* «Смотри на экран» */
+.ph-watch { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.ph-watch__tv { font-size: 88px; line-height: 1; animation: float 3s var(--ease-in-out) infinite; filter: drop-shadow(0 8px 12px rgba(0,0,0,.4)); }
+.ph-host-mini { display: flex; align-items: flex-end; gap: 8px; }
+.ph-host-mini img { width: 96px; flex: none; }
+.ph-host-mini .bubble { font-size: 17px; padding: 12px 16px; margin-bottom: 40px; max-width: 240px; }
+
+/* ---------- Выбор темы / голосование --------------------------------- */
+.ph-topics { display: flex; flex-direction: column; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.ph-topic {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 88px; padding: 12px 16px 12px 12px;
+  border-radius: 22px; text-align: left; color: var(--text);
+  background: var(--card); border: 2px solid rgba(191,227,255,.5); box-shadow: 0 5px 0 #0a0f3a, var(--shadow-1);
+  transition: transform var(--dur-xs) var(--ease-out), box-shadow var(--dur-xs);
+  animation: slide-up var(--dur-md) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms);
+}
+.ph-topic:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(5,8,32,.7); }
+.ph-topic__emoji { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 50%; font-size: 34px; background: radial-gradient(circle at 35% 28%, #fff, #d8e9fc 60%, #9fc3ea); }
+.ph-topic__name { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(17px, 4.9vw, 20px); line-height: 1.15; }
+.ph-topic[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-grad); color: var(--ink); box-shadow: 0 5px 0 var(--gold-800), 0 0 0 3px #fff; }
+.ph-topic[aria-pressed="true"]::after { content: "✓"; margin-left: auto; display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--gold); font: 900 20px/1 var(--font-body); }
+.ph-topics.is-locked .ph-topic { pointer-events: none; }
+.ph-topics.is-locked .ph-topic:not([aria-pressed="true"]) { opacity: .4; }
+
+/* ---------- Ответ: 4 кнопки ------------------------------------------ */
+.ph-answers { flex: 1; display: grid; grid-template-rows: repeat(4, minmax(72px, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.ph-answer {
+  position: relative; display: flex; align-items: center; gap: 14px; width: 100%; height: 100%; padding: 10px 16px 10px 12px;
+  border-radius: 22px; text-align: left;
+  color: var(--o-ink); background: var(--o-bg);
+  box-shadow: 0 6px 0 var(--o-deep), var(--shadow-1), inset 0 2px 0 rgba(255,255,255,.35);
+  transition: transform var(--dur-xs) var(--ease-out), box-shadow var(--dur-xs), opacity var(--dur-sm), filter var(--dur-sm);
+  animation: pop-in var(--dur-md) var(--ease-back) backwards; animation-delay: calc(var(--i, 0) * 70ms);
+}
+.ph-answer:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--o-deep), var(--shadow-1); }
+.ph-answer .shape { font-size: 26px; }
+.ph-answer__text { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(17px, 5vw, 21px); line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 14 6 5; }
+.ph-answers.is-locked .ph-answer { pointer-events: none; }
+.ph-answers.is-locked .ph-answer:not(.is-chosen) { opacity: .3; }
+.ph-answer.is-chosen { box-shadow: 0 6px 0 var(--o-deep), 0 0 0 4px #fff, 0 0 0 7px var(--gold); }
+.ph-answer.is-chosen::after { content: "✓"; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--o-deep); font: 900 20px/1 var(--font-body); }
+
+/* «Ответ принят» */
+.ph-sent { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.ph-sent__badge {
+  display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%;
+  color: var(--o-ink); background: var(--o, var(--gold)); font-size: 64px;
+  box-shadow: 0 8px 0 var(--o-deep, var(--gold-800)), 0 0 0 6px #fff, var(--glow-gold);
+  animation: pop-in .5s var(--ease-back) backwards; position: relative;
+}
+/* Фигура варианта — та же CSS-форма, что на кнопке и на ТВ */
+.ph-sent[class*="opt--"] .ph-sent__badge { color: transparent; }
+.ph-sent[class*="opt--"] .ph-sent__badge::before { content: ""; position: absolute; inset: 26%; background: var(--o-ink); clip-path: var(--o-shape); }
+/* Зелёная галочка: «отправлено, больше ничего делать не надо» */
+.ph-sent__badge::after { content: "✓"; position: absolute; right: -8px; bottom: -8px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--ok); color: #04301b; font: 900 26px/1 var(--font-body); box-shadow: 0 0 0 4px #fff; }
+.ph-sent__badge--num { width: auto; min-width: 150px; height: 110px; padding: 0 28px; border-radius: 30px; font: 900 46px/1 var(--font-display); background: var(--gold-grad); color: var(--ink); }   /* «Ближе всех»: число вместо фигуры */
+.ph-sent__choice { text-wrap: balance; font-family: var(--font-display); font-weight: 900; font-size: 20px; }
+
+/* Результат: верно / мимо */
+.ph-result { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.ph-result__icon { display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; font: 900 84px/1 var(--font-body); color: #fff; animation: pop-in .55s var(--ease-back) backwards; }
+.ph-result--ok .ph-result__icon { background: linear-gradient(180deg, #6ff2b3, #18c477 50%, #12a866); color: #03301a; box-shadow: 0 8px 0 #075a33, var(--glow-mint); }
+.ph-result--bad .ph-result__icon { background: linear-gradient(180deg, #f4607a, var(--bad-ink) 30%, #b31733); box-shadow: 0 8px 0 #6e0b20; animation: pop-in .5s var(--ease-back) backwards, shake .5s var(--ease-out) .5s backwards; }
+.ph-result--late .ph-result__icon { background: linear-gradient(180deg, #ffe09a, var(--gold) 45%, #e08a12); box-shadow: 0 8px 0 var(--gold-800); font-size: 76px; }   /* не успел ответить: ⏰ */
+.ph-result__title { font-family: var(--font-display); font-weight: 900; font-size: 34px; }
+.ph-result__points { font-family: var(--font-display); font-weight: 900; font-size: 44px; color: var(--gold); animation: count-pop .6s var(--ease-back) backwards .3s; text-shadow: 0 0 20px rgba(255,201,74,.6); font-variant-numeric: tabular-nums; }
+.ph-result__place { padding: 8px 18px; border-radius: 20px; background: var(--glass-strong); border: 2px solid var(--glass-line); font-size: 18px; line-height: 1.3; color: var(--text); text-wrap: balance; }
+
+/* ---------- Мешок Деда Мороза ---------------------------------------- */
+.ph-gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.ph-gift {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: .8; border-radius: 24px;
+  font-size: clamp(54px, 17vw, 72px); line-height: 1;
+  background: radial-gradient(circle at 50% 42%, rgba(255,214,120,.5), transparent 68%), var(--card);
+  border: 2px solid rgba(191,227,255,.5); transition: transform var(--dur-xs) var(--ease-out), opacity var(--dur-sm); box-shadow: 0 6px 0 rgba(5,8,32,.7), var(--shadow-1);
+}
+.ph-gift > span { animation: wobble 2.2s var(--ease-out) infinite; animation-delay: calc(var(--i, 0) * .35s); display: inline-block; }
+.ph-gift:active { transform: translateY(4px) scale(.97); }
+.ph-gift[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 6px 0 var(--gold-800), var(--glow-gold); }
+.ph-gift.is-open { animation: pop-in .5s var(--ease-back) backwards; }
+.ph-gift.is-open > span { animation: none; }
+.ph-gift.is-dim { opacity: .55; }
+.ph-gift__label { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font: 900 16px/1.1 var(--font-body); color: var(--text); }
+.ph-gift-legend { display: flex; justify-content: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.ph-gift-legend li { flex: 1; padding: 8px 4px; border-radius: 14px; background: var(--glass-strong); border: 2px solid var(--glass-line); text-align: center; font-weight: 900; font-size: 17px; white-space: nowrap; }
+.ph-gift-result { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+
+/* ---------- «Ближе всех»: число -------------------------------------- */
+.ph-num-display {
+  display: flex; align-items: center; justify-content: center; height: 84px; padding: 0 16px; border-radius: 22px;
+  font-family: var(--font-display); font-weight: 900; font-size: 46px; letter-spacing: .04em; color: var(--ink);
+  background: var(--frost-grad); box-shadow: inset 0 -4px 0 rgba(80,120,190,.3), var(--shadow-1);
+  font-variant-numeric: tabular-nums;
+}
+.ph-num-display.is-empty { color: #55688f; font: 800 20px/1 var(--font-body); letter-spacing: 0; }   /* подсказка «Нажимай цифры» */
+.ph-num-display__caret { width: 3px; height: 46px; margin-left: 4px; background: var(--opt-b); animation: bulbs 1s steps(1) infinite; }
+.ph-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.ph-key {
+  width: 100%; height: clamp(56px, 8.2vh, 70px); border-radius: 18px;
+  font: 900 28px/1 var(--font-display); color: var(--text);
+  background: var(--card); border: 2px solid rgba(191,227,255,.45); box-shadow: 0 4px 0 #0a0f3a;
+}
+.ph-key:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(5,8,32,.75); background: rgba(255,255,255,.18); }
+.ph-key--fn { font-size: 26px; background: #10163f; }
+.ph-key--word { font: 900 17px/1 var(--font-body); }   /* «Сброс» словом: «C» не-геймеру непонятна */
+
+/* ---------- Блиц: ПРАВДА / ЛОЖЬ -------------------------------------- */
+.ph-blitz__statement { padding: 14px 16px; font-family: var(--font-display); font-weight: 800; font-size: clamp(17px, 5vw, 20px); line-height: 1.25; text-align: center; text-wrap: balance; }
+.ph-tf { flex: 1; display: grid; grid-template-rows: 1fr 1fr; gap: 14px; }
+.ph-tf__btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 120px;
+  border-radius: 28px; font-family: var(--font-display); font-weight: 900; font-size: 32px; letter-spacing: .04em; color: #fff;
+  transition: transform var(--dur-xs) var(--ease-out), box-shadow var(--dur-xs);
+}
+.ph-tf__icon { font: 900 60px/1 var(--font-body); }
+.ph-tf__btn--true  { background: linear-gradient(180deg, #6ff2b3, #18c477 50%, #12a866); box-shadow: 0 8px 0 #075a33, var(--shadow-2); color: #03301a; }
+.ph-tf__btn--false { background: linear-gradient(180deg, #f4607a, var(--bad-ink) 28%, #b31733); box-shadow: 0 8px 0 #6e0b20, var(--shadow-2); }
+.ph-tf__btn:active { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.ph-tf.is-locked .ph-tf__btn { pointer-events: none; }
+.ph-tf.is-locked .ph-tf__btn:not(.is-chosen) { opacity: .28; }
+.ph-tf__btn.is-chosen { box-shadow: 0 8px 0 rgba(0,0,20,.5), inset 0 0 0 6px #fff; }
+.ph-tf__btn.is-chosen::after { content: "Ответ принят"; padding: 6px 16px; border-radius: 99px; background: #fff; color: var(--ink); font: 900 16px/1.2 var(--font-body); letter-spacing: 0; }
+.ph-progress { display: flex; justify-content: center; gap: 8px; }
+.ph-progress i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.2); }
+.ph-progress i.is-done { background: var(--aurora-1); }
+.ph-progress i.is-now { background: var(--gold); box-shadow: var(--glow-gold); transform: scale(1.3); }
+
+/* ---------- Финал: 8 переключателей ---------------------------------- */
+.ph-final__q { font-family: var(--font-display); font-weight: 800; font-size: 18px; text-wrap: balance; line-height: 1.25; text-align: center; }
+.ph-toggles { counter-reset: opt; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0 -4px; padding: 2px 4px 8px; -webkit-overflow-scrolling: touch; }
+.ph-toggle {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px 8px 10px; border-radius: 16px; text-align: left; counter-increment: opt;
+  font-weight: 900; font-size: 18px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; color: var(--text);
+  background: var(--card); border: 2px solid var(--glass-line);
+  transition: background var(--dur-sm), border-color var(--dur-sm), transform var(--dur-xs);
+}
+.ph-toggle:active { transform: scale(.98); }
+.ph-toggle__box { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--text-2); font: 900 18px/1 var(--font-body); color: var(--text); }
+.ph-toggle__box::before { content: counter(opt); }   /* тот же номер 1–8, что на ТВ */
+.ph-toggle[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-grad); color: var(--ink); }
+.ph-toggle[aria-pressed="true"] .ph-toggle__box { background: var(--ink); border-color: var(--ink); color: var(--gold); font-size: 22px; }
+.ph-toggle[aria-pressed="true"] .ph-toggle__box::before { content: "✓"; }
+
+/* ---------- Итоги / конец -------------------------------------------- */
+.ph-place { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.ph-place__medal { font-size: 96px; line-height: 1; animation: pop-in .7s var(--ease-back) backwards; filter: drop-shadow(0 10px 14px rgba(0,0,0,.4)); }
+.ph-place__title { font-family: var(--font-display); font-weight: 900; font-size: 32px; }
+.ph-place__score { font-family: var(--font-display); font-weight: 900; font-size: 26px; color: var(--gold); }
+.ph-place__delta { font-size: 18px; text-wrap: balance; color: var(--text-2); }
+
+/* Маленькие экраны (360×640 и ниже по высоте) — уплотняем */
+@media (max-height: 700px) {
+  .ph-app { gap: 10px; }
+  .ph-me .token { --size: 96px; }
+  .ph-topic { min-height: 74px; }
+  .ph-topic__emoji { width: 50px; height: 50px; font-size: 30px; }
+  .ph-answers { gap: 10px; }
+  .ph-result__icon { width: 120px; height: 120px; font-size: 66px; }
+  .ph-watch__tv { font-size: 68px; }
+  .ph-num-display { height: 62px; font-size: 38px; }
+  .ph-main { gap: 10px; }
+  .ph-toggles .ph-toggle { padding: 4px 6px 4px 8px; font-size: 15px; }
+  .ph-final__q { font-size: 17px; line-height: 1.18; }
+  .ph-keypad { gap: 8px; }
+  .ph-foot .btn--lg { min-height: 60px; }
+  .ph-logo { width: 200px; margin-top: 0; }
+  .ph-input { height: 56px; }
+  .ph-emoji { aspect-ratio: auto; height: 66px; }
+  .ph-sack { width: 72px; }
+}
+/* Финал на невысоких экранах (в т.ч. iPhone с панелями Safari): 2×4 — все 8 вариантов видны без прокрутки */
+@media (max-height: 780px) {
+  .ph-toggles { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(max-content, 1fr); }
+  .ph-toggles > li { display: flex; }
+  .ph-toggle { min-height: 68px; display: block; padding: 6px 8px 6px 10px; font-size: 16px; hyphenate-limit-chars: 12 5 5; }
+  .ph-toggle__box { display: inline-grid; vertical-align: middle; width: 24px; height: 24px; margin: 0 7px 2px 0; border-radius: 7px; font-size: 15px; }   /* номер в строке с текстом: влезают 3 строки */
+  .ph-toggle[aria-pressed="true"] .ph-toggle__box { font-size: 17px; }
+}
+@media (max-width: 360px) {
+  .ph-emoji-grid { gap: 8px; }
+  .ph-answer { gap: 10px; }
+}
+
+/* Пауза на телефоне — тот же .pause, но компактнее */
+.ph .pause__flake { font-size: 72px; }
+.ph .pause__title { font-size: 40px; }
+.ph .pause__text { font-size: 18px; padding: 0 24px; }
+
+/* Иллюстрация мешка над коробками */
+.ph-sack { width: 120px; margin: 0 auto -6px; animation: wobble 2.4s var(--ease-in-out) infinite; transform-origin: 50% 95%; }
+
+.ph-foot .btn { white-space: nowrap; }
+@media (max-width: 380px) { .ph-head { gap: 8px; } .ph-head__name { font-size: 16px; } .ph-head__score { padding: 6px 10px; font-size: 15px; } .ph-head__score::after { content: none; } .ph-head .mult { font-size: 13px; } .ph-foot .btn:not(.btn--lg) { font-size: 16px; padding-inline: 1em; } }
+@media (max-height: 700px) { .ph-sack { width: 72px; } }

@@ -1,0 +1,481 @@
+/* ==========================================================================
+   «Новогодний переполох» — общая дизайн-система (ТВ + телефон)
+   Стиль: новогоднее вечернее ТВ-шоу — ночное небо, северное сияние, снег,
+   золото и гирлянды. Спецификация: docs/DESIGN.md
+   Префиксы: .tv-* — общий экран, .ph-* — телефон, без префикса — общие.
+   ========================================================================== */
+
+/* Шрифты лежат локально (public/fonts, лицензия OFL): вечеринка может быть без интернета */
+@font-face { font-family: "Unbounded"; font-weight: 600 900; font-display: swap; src: url("../fonts/unbounded-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; font-weight: 600 900; font-display: swap; src: url("../fonts/unbounded-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: "Nunito"; font-weight: 600 900; font-display: swap; src: url("../fonts/nunito-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Nunito"; font-weight: 600 900; font-display: swap; src: url("../fonts/nunito-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+
+/* ---------- 1. Токены ---------------------------------------------------- */
+:root {
+  /* Небо */
+  --sky-0: #050820;
+  --sky-1: #0b1240;
+  --sky-2: #16205e;
+  --sky-3: #2a2a7e;
+  --sky-4: #4a2c8a;
+
+  /* Северное сияние */
+  --aurora-1: #3df5b0;  /* мятный */
+  --aurora-2: #2de2e6;  /* бирюза */
+  --aurora-3: #9b5cff;  /* фиалка */
+  --aurora-4: #ff5fa2;  /* малиновый неон */
+
+  /* Золото / гирлянды */
+  --gold-50: #fff6d6;
+  --gold-200: #ffe9a8;
+  --gold: #ffc94a;
+  --gold-600: #e89b16;
+  --gold-800: #a8620a;
+
+  /* Снег и текст */
+  --snow: #f4f8ff;
+  --ice: #bfe3ff;
+  --ink: #0d1033;          /* тёмный текст на светлом/золоте */
+  --text: #f4f8ff;
+  --text-2: #cdd6f6;       /* вторичный текст на тёмном */
+  --text-3: #a3afe0;
+
+  /* Семантика */
+  --ok: #2fe08f;
+  --ok-deep: #0f9d5c;
+  --bad: #ff4d6d;
+  --bad-deep: #b3173a;
+  --bad-ink: #d3203f;      /* заливка под белый текст (5.2:1); --bad — только для свечений и линий */
+  --warn: #ffb020;
+
+  /* Варианты ответа A/B/C/D: цвет + фигура (для дальтоников) */
+  /* Белый текст на A/B/D — не ниже 4.9:1. -hi/-lo — края градиента (без color-mix: старые iPhone) */
+  --opt-a: #d3203f;  --opt-a-hi: #f4607a;  --opt-a-lo: #b31733;  --opt-a-deep: #7d0c24;  --opt-a-ink: #fff;   /* ★ Клюква */
+  --opt-b: #1f66e5;  --opt-b-hi: #5b9bff;  --opt-b-lo: #1853c0;  --opt-b-deep: #0f3480;  --opt-b-ink: #fff;   /* ● Лёд */
+  --opt-c: #ffb020;  --opt-c-hi: #ffd57a;  --opt-c-lo: #f09a0c;  --opt-c-deep: #9a5600;  --opt-c-ink: #2a1600;/* ▲ Мандарин */
+  --opt-d: #0a8060;  --opt-d-hi: #35c596;  --opt-d-lo: #086a50;  --opt-d-deep: #04402f;  --opt-d-ink: #fff;   /* ◆ Ёлка */
+
+  /* Цвета игроков (жетоны), 12 шт. — назначаются по порядку входа */
+  --pc-1: #ff5f7e;  --pc-2: #ffb020;  --pc-3: #3ddc84;  --pc-4: #38b6ff;
+  --pc-5: #a970ff;  --pc-6: #ff7ad9;  --pc-7: #2de2e6;  --pc-8: #ff8a3d;
+  --pc-9: #c3e85a;  --pc-10: #6d8bff; --pc-11: #f25c54; --pc-12: #f7d154;
+
+  /* Поверхности */
+  --glass: rgba(20, 27, 88, .82);
+  --glass-strong: rgba(11, 16, 60, .92);
+  --glass-line: rgba(191, 227, 255, .3);
+  --card: linear-gradient(180deg, #2d3796 0%, #1c2470 55%, #171d60 100%);   /* непрозрачная: снег не мешает тексту */
+  --gold-grad: linear-gradient(180deg, var(--gold-50) 0%, var(--gold) 45%, var(--gold-600) 100%);
+  --frost-grad: linear-gradient(180deg, #ffffff 0%, #e6f3ff 60%, #b9dafa 100%);
+
+  /* Тени и свечения */
+  --shadow-1: 0 .25rem .75rem rgba(0, 0, 20, .35);
+  --shadow-2: 0 .75rem 2rem rgba(0, 0, 30, .45);
+  --glow-gold: 0 0 1.25rem rgba(255, 201, 74, .55), 0 0 3rem rgba(255, 201, 74, .25);
+  --glow-mint: 0 0 1.25rem rgba(61, 245, 176, .55);
+  --glow-pink: 0 0 1.25rem rgba(255, 95, 162, .55);
+
+  /* Типографика */
+  --font-display: "Unbounded", "Russo One", "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+  --font-body: "Nunito", "Manrope", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  /* Контур эмодзи/фигур A–D — рисуются CSS, а не шрифтом: одинаковы на ТВ, iPhone и Android */
+  --shape-a: polygon(50% 2%, 62.5% 35.5%, 98% 37%, 70% 59%, 80% 94%, 50% 74%, 20% 94%, 30% 59%, 2% 37%, 37.5% 35.5%);
+  --shape-b: circle(44%);
+  --shape-c: polygon(50% 8%, 97% 90%, 3% 90%);
+  --shape-d: polygon(50% 0, 94% 50%, 50% 100%, 6% 50%);
+
+  /* Радиусы */
+  --r-sm: .5rem;
+  --r-md: 1rem;
+  --r-lg: 1.5rem;
+  --r-xl: 2.25rem;
+  --r-pill: 999px;
+
+  /* Движение */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);        /* мягкий выезд */
+  --ease-back: cubic-bezier(.34, 1.56, .64, 1);    /* «пружинка» */
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-xs: 120ms;
+  --dur-sm: 220ms;
+  --dur-md: 420ms;
+  --dur-lg: 700ms;
+}
+
+/* ---------- 2. База ------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: var(--text);
+  background: var(--sky-1);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, .display { font-family: var(--font-display); font-weight: 900; line-height: 1.08; margin: 0; letter-spacing: -.01em; }
+p { margin: 0; }
+img, svg { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+:focus-visible { outline: .2rem solid var(--gold); outline-offset: .2rem; }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 3. Сцена: небо, сияние, снег, сугробы ----------------------- */
+/* Разметка:
+   <div class="sky" aria-hidden="true">
+     <div class="sky__aurora"></div><div class="sky__stars"></div>
+     <div class="sky__snow"></div><div class="sky__hills"></div>
+   </div> */
+.sky {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 115%, var(--sky-4) 0%, transparent 60%),
+    radial-gradient(90% 60% at 85% 0%, #1d1a6b 0%, transparent 70%),
+    linear-gradient(180deg, var(--sky-0) 0%, var(--sky-1) 35%, var(--sky-2) 70%, var(--sky-3) 100%);
+}
+/* Сияние — две готовые картинки (мягкость уже внутри SVG), движется только transform:
+   браузер ничего не размывает на лету, слабый ноутбук справляется. */
+.sky__aurora { position: absolute; inset: 0; }
+.sky__aurora::before, .sky__aurora::after {
+  content: ""; position: absolute; left: -18%; width: 125%; top: -6%; height: 58%;
+  background: url("../img/aurora-1.svg") center / 100% 100% no-repeat;
+  opacity: .62; transform-origin: 50% 100%; will-change: transform;
+  animation: aurora-drift 26s ease-in-out infinite alternate;
+}
+.sky__aurora::after {
+  left: 8%; top: -10%; height: 52%; opacity: .6;
+  background-image: url("../img/aurora-2.svg");
+  animation-duration: 34s; animation-direction: alternate-reverse;
+}
+@keyframes aurora-drift {
+  from { transform: translate3d(-5%, 0, 0) skewX(-7deg) scaleY(.92); }
+  to   { transform: translate3d(6%, 2%, 0) skewX(6deg) scaleY(1.1); }
+}
+.sky__stars { /* статичны: мерцание на весь экран стоит дорого и почти не видно */
+  position: absolute; inset: 0 0 40% 0; opacity: .7;
+  background-image:
+    radial-gradient(.1rem .1rem at 10% 20%, #fff 50%, transparent 60%),
+    radial-gradient(.07rem .07rem at 25% 65%, #fff 50%, transparent 60%),
+    radial-gradient(.13rem .13rem at 40% 12%, #fff6d6 50%, transparent 60%),
+    radial-gradient(.07rem .07rem at 55% 45%, #fff 50%, transparent 60%),
+    radial-gradient(.1rem .1rem at 72% 18%, #fff 50%, transparent 60%),
+    radial-gradient(.13rem .13rem at 93% 8%, #bfe3ff 50%, transparent 60%);
+  background-size: 27rem 19rem;
+}
+
+/* Снег: дальний мелкий и ближний крупный слой — глубина. Плитка 30rem, сдвиг ровно на плитку — без скачка */
+.sky__snow { position: absolute; inset: 0; }
+.sky__snow::before, .sky__snow::after {
+  content: ""; position: absolute; inset: -30rem 0 0 0; will-change: transform;
+  background: url("../img/snow-far.svg") 0 0 / 30rem 30rem;
+  animation: snow-fall 30s linear infinite;
+}
+.sky__snow::after {
+  inset: -44rem 0 0 0; background-image: url("../img/snow-near.svg"); background-size: 44rem 44rem; opacity: .8;
+  animation: snow-fall-near 21s linear infinite;
+}
+@keyframes snow-fall { to { transform: translate3d(0, 30rem, 0); } }
+@keyframes snow-fall-near { to { transform: translate3d(0, 44rem, 0); } }
+/* Ночной зимний посёлок: ели, домики с тёплыми окнами, сугробы */
+.sky__hills {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 18.75rem;
+  background: url("../img/scene.svg") 50% 100% / cover no-repeat; opacity: .8;
+}
+
+/* Гирлянда — тянется вдоль верхнего края. <div class="garland" aria-hidden="true"></div> */
+.garland {
+  position: absolute; left: 0; right: 0; top: -.35rem; height: 5rem; pointer-events: none; z-index: 1;
+  background: url("../img/garland.svg") 50% 0 / 30rem 5rem repeat-x;   /* хвоя, шарики, погасшие лампы */
+}
+.garland::before, .garland::after { /* зажжённые лампы двух групп: плавно передают свет друг другу */
+  content: ""; position: absolute; inset: 0;
+  background: url("../img/garland-lit-1.svg") 50% 0 / 30rem 5rem repeat-x;
+  animation: bulbs-soft 5s ease-in-out infinite;
+}
+.garland::after { background-image: url("../img/garland-lit-2.svg"); animation-delay: -2.5s; }
+@keyframes bulbs-soft { 0%, 100% { opacity: 1; } 50% { opacity: .12; } }
+@keyframes bulbs { 0% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---------- 4. Кнопки ---------------------------------------------------- */
+.btn {
+  --btn-bg: var(--gold-grad);
+  --btn-ink: var(--ink);
+  --btn-edge: var(--gold-800);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .6em;
+  min-height: 3.5rem; padding: .8em 1.6em;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.125rem; letter-spacing: .01em;
+  color: var(--btn-ink); background: var(--btn-bg);
+  border-radius: var(--r-pill);
+  box-shadow: 0 .35rem 0 var(--btn-edge), var(--shadow-2);
+  transition: transform var(--dur-xs) var(--ease-out), box-shadow var(--dur-xs) var(--ease-out), filter var(--dur-sm);
+  user-select: none; touch-action: manipulation;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn:active, .btn.is-pressed { transform: translateY(.3rem); box-shadow: 0 .05rem 0 var(--btn-edge), var(--shadow-1); }
+/* Неактивная: явно «погасшая», но подпись читается */
+.btn[disabled], .btn.is-disabled { --btn-bg: #2a3272; --btn-ink: #b4bfea; --btn-edge: #161b4a; pointer-events: none; box-shadow: 0 .2rem 0 var(--btn-edge); }
+/* «Отправляем…»: вторая отправка невозможна, надпись меняет текст, точки бегут */
+.btn.is-busy { pointer-events: none; filter: saturate(.6) brightness(.85); }
+.btn--block { display: flex; width: 100%; }
+.btn--ghost { --btn-bg: var(--glass); --btn-ink: var(--text); --btn-edge: rgba(0,0,0,.35); border: 2px solid var(--glass-line); }
+.btn--red   { --btn-bg: linear-gradient(180deg, #f4607a, var(--bad-ink) 30%, #b31733); --btn-ink: #fff; --btn-edge: var(--bad-deep); }
+.btn--green { --btn-bg: linear-gradient(180deg, #7bf5bd, var(--ok) 55%, #13b86b); --btn-ink: #04301b; --btn-edge: var(--ok-deep); }
+.btn--lg { min-height: 4.5rem; font-size: 1.375rem; }
+
+/* ---------- 5. Карточки, бейджи, плашки --------------------------------- */
+.card {
+  position: relative; background: var(--card);
+  border: 2px solid var(--glass-line); border-radius: var(--r-lg);
+  box-shadow: inset 0 .125rem 0 rgba(255,255,255,.22), inset 0 -.25rem 0 rgba(5,8,32,.35), var(--shadow-2);
+}
+.card--frost { background: var(--frost-grad); color: var(--ink); border-color: #fff; }
+.card--gold  { background: var(--gold-grad); color: var(--ink); border-color: var(--gold-200); box-shadow: var(--glow-gold), var(--shadow-2); }
+
+/* Снежная шапка на карточке: .card.card--snow */
+.card--snow::after {
+  content: ""; position: absolute; left: .9rem; right: .9rem; top: -.75rem; height: 2.1rem; pointer-events: none;
+  background: url("../img/snowcap.svg") 0 0 / 15rem 2.1rem repeat-x;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 1.6rem calc(100% - 1.6rem), transparent); mask: linear-gradient(90deg, transparent, #000 1.6rem calc(100% - 1.6rem), transparent);
+}
+
+.badge {
+  display: inline-flex; align-items: center; gap: .4em;
+  padding: .3em .85em; border-radius: var(--r-pill);
+  font-family: var(--font-display); font-weight: 800; font-size: .875rem; line-height: 1.2; letter-spacing: .02em;
+  background: var(--glass); border: 2px solid var(--glass-line); color: var(--text);
+  white-space: nowrap;
+}
+.badge--gold { background: var(--gold-grad); color: var(--ink); border-color: var(--gold-200); box-shadow: var(--glow-gold); }
+.badge--mint { background: #0f3f55; color: var(--aurora-1); border-color: rgba(61,245,176,.5); }
+.badge--pink { background: #4a1f5c; color: #ffb3d3; border-color: rgba(255,95,162,.5); }
+.badge--ok   { background: var(--ok); color: #04301b; border-color: #9cf7cd; }
+.badge--bad  { background: var(--bad-ink); color: #fff; border-color: #ffb3c1; }
+
+/* Плашка-лента (заголовок раунда, ×2 и т.п.) */
+.ribbon {
+  position: relative; display: inline-block; padding: .35em 1.4em;
+  font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: .04em;
+  color: #fff; background: linear-gradient(180deg, var(--opt-a-hi), var(--opt-a) 40%, var(--opt-a-lo));
+  isolation: isolate; border-radius: .3em; box-shadow: 0 .2em 0 var(--opt-a-deep), var(--shadow-2);
+}
+.ribbon::before, .ribbon::after {
+  content: ""; position: absolute; top: .35em; bottom: -.35em; width: 1.1em; z-index: -1;
+  background: var(--opt-a-deep);
+}
+.ribbon::before { left: -.7em; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 35% 50%); }
+.ribbon::after  { right: -.7em; clip-path: polygon(0 0, 100% 0, 65% 50%, 100% 100%, 0 100%); }
+
+/* Значок множителя «×2» */
+.mult {
+  display: inline-grid; place-items: center; min-width: 2.6em; height: 2.6em; padding: 0 .5em;
+  font-family: var(--font-display); font-weight: 900; color: var(--ink);
+  background: var(--gold-grad); border-radius: var(--r-pill);
+  box-shadow: var(--glow-gold), inset 0 -.15em 0 rgba(0,0,0,.15);
+}
+
+/* ---------- 6. Аватар-жетон -------------------------------------------- */
+/* <span class="token" style="--c: var(--pc-3)"><span class="token__emoji">🦊</span></span>
+   Модификаторы: --xs/--sm/--md/--lg/--xl, --vip, --done (ответил), --wait (ещё нет), --out (вышел) */
+.token {
+  --c: var(--pc-1);
+  --size: 3.5rem;
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: var(--size); height: var(--size); border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255,255,255,.55), transparent 42%),
+    var(--c);
+  box-shadow:
+    inset 0 -.12em 0 rgba(0,0,0,.22),
+    0 0 0 calc(var(--size) * .06) rgba(255,255,255,.92),
+    0 calc(var(--size) * .08) calc(var(--size) * .18) rgba(0,0,30,.45);
+  font-size: calc(var(--size) * .56); line-height: 1;
+}
+.token__emoji { transform: translateY(.02em); filter: drop-shadow(0 .05em .03em rgba(0,0,0,.25)); }
+.token--xs { --size: 1.75rem; }
+.token--sm { --size: 2.5rem; }
+.token--md { --size: 3.5rem; }
+.token--lg { --size: 5rem; }
+.token--xl { --size: 8rem; }
+.token--vip::after {
+  content: "👑"; position: absolute; top: calc(var(--size) * -.34); right: calc(var(--size) * -.1);
+  font-size: calc(var(--size) * .4); transform: rotate(18deg);
+  filter: drop-shadow(0 .05em .05em rgba(0,0,0,.4));
+}
+/* Ждём: жетон притушен, но зверя видно — «кого ждём?» читается с дивана */
+.token--wait { filter: grayscale(.55) brightness(.62); }
+.token--out  { filter: grayscale(1); opacity: .35; }
+.token--done { animation: pop-in var(--dur-md) var(--ease-back) backwards; }
+.token--done::before {
+  content: "✓"; position: absolute; right: calc(var(--size) * -.08); bottom: calc(var(--size) * -.08);
+  display: grid; place-items: center; width: calc(var(--size) * .4); height: calc(var(--size) * .4);
+  font: 900 calc(var(--size) * .3)/1 var(--font-body); color: #04301b;
+  background: var(--ok); border-radius: 50%; box-shadow: 0 0 0 calc(var(--size) * .04) #fff;
+}
+
+/* Имя под жетоном */
+.player { display: inline-flex; flex-direction: column; align-items: center; gap: .5rem; min-width: 0; }
+.player__name {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-weight: 800; color: var(--text);
+}
+
+/* ---------- 7. Таймер ---------------------------------------------------- */
+/* Кольцо: <div class="timer" style="--p:.65" role="timer" aria-label="13 секунд">
+             <svg viewBox="0 0 120 120"><circle class="timer__track" cx="60" cy="60" r="52"/>
+             <circle class="timer__fill" cx="60" cy="60" r="52" pathLength="100"/></svg>
+             <span class="timer__num">13</span></div>
+   --p — доля оставшегося времени (1 → 0). .timer--danger — последние 5 с. */
+.timer {
+  --p: 1; --size: 6rem; --col: var(--gold);
+  position: relative; width: var(--size); height: var(--size); flex: none;
+  display: grid; place-items: center;
+}
+.timer svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.timer__track { fill: rgba(5, 8, 32, .7); stroke: rgba(255,255,255,.2); stroke-width: 12; }
+.timer__fill {
+  fill: none; stroke: var(--col); stroke-width: 12; stroke-linecap: round;
+  stroke-dasharray: 100 100; stroke-dashoffset: calc(100 - var(--p) * 100);
+  filter: drop-shadow(0 0 6px var(--col));
+  transition: stroke-dashoffset 1s linear, stroke var(--dur-md);
+}
+.timer__num {
+  position: relative; font-family: var(--font-display); font-weight: 900;
+  font-size: calc(var(--size) * .4); color: #fff; font-variant-numeric: tabular-nums;
+}
+.timer--danger { --col: #ff6b85; animation: pulse 1s var(--ease-in-out) infinite; }
+.timer--danger .timer__track { fill: #5a1030; }
+.timer--danger .timer__num { color: #fff; }
+
+/* Полоса: <div class="timer-bar" style="--p:.4"><span class="timer-bar__fill"></span></div> */
+.timer-bar {
+  --p: 1; --col: var(--gold);
+  position: relative; height: .75rem; border-radius: var(--r-pill); overflow: hidden;
+  background: rgba(5, 8, 32, .6); box-shadow: inset 0 0 0 2px rgba(255,255,255,.1);
+}
+.timer-bar__fill {
+  position: absolute; inset: 0; transform-origin: left center; transform: scaleX(var(--p));
+  background: linear-gradient(90deg, var(--gold-600), var(--col));
+  border-radius: inherit;
+  transition: transform 1s linear;
+}
+.timer-bar--danger { --col: var(--bad); }
+.timer-bar--danger .timer-bar__fill { background: linear-gradient(90deg, var(--bad), #ff8fa3); }
+.timer-bar--danger { box-shadow: inset 0 0 0 2px #ff8fa3; }
+
+/* ---------- 8. Варианты ответа: цвет + фигура -------------------------- */
+/* Общие модификаторы цвета: .opt--a/.opt--b/.opt--c/.opt--d задают --o, --o-deep, --o-ink, --o-shape */
+.opt--a { --o: var(--opt-a); --o-hi: var(--opt-a-hi); --o-lo: var(--opt-a-lo); --o-deep: var(--opt-a-deep); --o-ink: var(--opt-a-ink); --o-shape: var(--shape-a); --o-bg: linear-gradient(180deg, var(--opt-a-hi) 0, var(--opt-a) 28%, var(--opt-a-lo) 100%); }
+.opt--b { --o: var(--opt-b); --o-hi: var(--opt-b-hi); --o-lo: var(--opt-b-lo); --o-deep: var(--opt-b-deep); --o-ink: var(--opt-b-ink); --o-shape: var(--shape-b); --o-bg: linear-gradient(180deg, var(--opt-b-hi) 0, var(--opt-b) 28%, var(--opt-b-lo) 100%); }
+.opt--c { --o: var(--opt-c); --o-hi: var(--opt-c-hi); --o-lo: var(--opt-c-lo); --o-deep: var(--opt-c-deep); --o-ink: var(--opt-c-ink); --o-shape: var(--shape-c); --o-bg: linear-gradient(180deg, var(--opt-c-hi) 0, var(--opt-c) 28%, var(--opt-c-lo) 100%); }
+.opt--d { --o: var(--opt-d); --o-hi: var(--opt-d-hi); --o-lo: var(--opt-d-lo); --o-deep: var(--opt-d-deep); --o-ink: var(--opt-d-ink); --o-shape: var(--shape-d); --o-bg: linear-gradient(180deg, var(--opt-d-hi) 0, var(--opt-d) 28%, var(--opt-d-lo) 100%); }
+/* Значок-фигура: <span class="shape">★</span> — белый круг с фигурой цвета варианта */
+.shape {
+  display: inline-grid; place-items: center; flex: none;
+  width: 1.9em; height: 1.9em; border-radius: 50%;
+  background: rgba(255,255,255,.95); color: var(--o-deep, var(--ink));
+  font-family: "Segoe UI Symbol", "Apple Symbols", var(--font-body); font-weight: 900; line-height: 1;
+  box-shadow: inset 0 -.1em 0 rgba(0,0,0,.12);
+}
+/* Глиф в разметке остаётся (для дикторов и как запасной), а видна CSS-фигура */
+[class*="opt--"] .shape { position: relative; color: transparent; }
+[class*="opt--"] .shape::before {
+  content: ""; position: absolute; inset: 21%; background: var(--o-deep); clip-path: var(--o-shape);
+}
+
+/* ---------- 9. Ведущий: Пломбир + реплика ------------------------------ */
+/* <figure class="host">
+     <img class="host__img" src="/perepoloh/img/plombir.svg" alt="Пломбир">
+     <figcaption class="bubble">Реплика</figcaption>
+   </figure>  — модификаторы .host--left (пузырь слева от снеговика) */
+.host { position: relative; display: flex; align-items: flex-end; gap: 1rem; margin: 0; }
+.host__img { width: 12rem; height: auto; flex: none; transform-origin: 50% 100%; animation: float 4s var(--ease-in-out) infinite; }
+.host--left { flex-direction: row-reverse; }
+.bubble {
+  position: relative; max-width: 30rem; padding: 1rem 1.4rem;
+  font-family: var(--font-body); font-weight: 800; font-size: 1.375rem; line-height: 1.3; color: var(--ink);
+  background: var(--frost-grad); border-radius: 1.5rem;
+  box-shadow: 0 .3rem 0 #8fb6de, var(--shadow-2);
+  width: max-content; text-align: left;
+  margin-bottom: 6rem; text-wrap: balance;
+  animation: bubble-in var(--dur-md) var(--ease-back) backwards;
+}
+.bubble::before {
+  content: ""; position: absolute; left: -1.3rem; bottom: .9rem; width: 1.6rem; height: 1.9rem;
+  background: #d3e8fd; clip-path: polygon(100% 0, 0 100%, 100% 72%);
+}
+/* .host--stack — пузырь над снеговиком (узкие колонки) */
+.host--stack { flex-direction: column-reverse; align-items: center; gap: 0; }
+.host--stack .bubble { margin: 0 0 1.2rem; border-radius: 1.5rem; width: auto; }
+.host--stack .bubble::before { left: 50%; bottom: -1.1rem; margin-left: -.8rem; clip-path: polygon(0 0, 100% 0, 30% 100%); background: #b9dafa; }
+.host--left .bubble::before { left: auto; right: -1.3rem; clip-path: polygon(0 0, 100% 100%, 0 72%); }
+.bubble b, .bubble strong { color: var(--opt-a-deep); }
+
+/* ---------- 10. Утилиты анимаций --------------------------------------- */
+/* Важно: у появлений fill — backwards, не both. С both последний кадр навсегда перекрывает transform,
+   и перестают работать :active, .is-picked, .is-correct и FLIP-перестановка строк. */
+@keyframes pop-in   { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes pop-out  { to { transform: scale(.6); opacity: 0; } }
+@keyframes slide-up { from { transform: translateY(2.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide-down { from { transform: translateY(-2.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide-in-left  { from { transform: translateX(-3rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide-in-right { from { transform: translateX(3rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shake    { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-.5rem) rotate(-1deg); } 40% { transform: translateX(.5rem) rotate(1deg); } 60% { transform: translateX(-.35rem); } 80% { transform: translateX(.35rem); } }
+@keyframes pulse    { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes glow     { 0%,100% { opacity: .35; } 50% { opacity: 1; } }   /* только opacity слоя-свечения, не box-shadow */
+@keyframes float    { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-.6rem) rotate(1deg); } }
+@keyframes wobble   { 0%,100% { transform: rotate(0); } 15% { transform: rotate(-8deg); } 30% { transform: rotate(6deg); } 45% { transform: rotate(-4deg); } 60% { transform: rotate(2deg); } }
+@keyframes bubble-in { from { transform: scale(.6) translateY(1rem); opacity: 0; transform-origin: 0 100%; } to { transform: none; opacity: 1; } }
+@keyframes stamp    { 0% { transform: scale(2.4) rotate(-14deg); opacity: 0; } 60% { transform: scale(.92) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); } }
+@keyframes count-pop { 0% { transform: translateY(.6em) scale(.6); opacity: 0; } 40% { transform: translateY(-.2em) scale(1.15); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes shine    { from { background-position: -150% 0; } to { background-position: 250% 0; } }
+@keyframes spin     { to { transform: rotate(360deg); } }
+
+.a-pop-in    { animation: pop-in var(--dur-md) var(--ease-back) backwards; }
+.a-slide-up  { animation: slide-up var(--dur-md) var(--ease-out) backwards; }
+.a-slide-down{ animation: slide-down var(--dur-md) var(--ease-out) backwards; }
+.a-fade-in   { animation: fade-in var(--dur-md) ease backwards; }
+.a-shake     { animation: shake .5s var(--ease-out) backwards; }
+.a-pulse     { animation: pulse 1.2s var(--ease-in-out) infinite; }
+.a-glow { position: relative; }
+.a-glow::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--glow-gold); pointer-events: none; animation: glow 1.6s var(--ease-in-out) infinite; }
+.a-float     { animation: float 4s var(--ease-in-out) infinite; }
+.a-wobble    { animation: wobble 1s var(--ease-out) backwards; }
+.a-stamp     { animation: stamp .55s var(--ease-back) both; }
+/* Каскад: style="--i:3" → задержка i × 80 мс */
+.a-stagger   { animation-delay: calc(var(--i, 0) * 80ms); }
+
+/* Блик по золотой поверхности */
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%) no-repeat;
+  background-size: 60% 100%; animation: shine 3.2s ease-in-out infinite;
+}
+
+/* ---------- 11. Пауза (общий оверлей) ---------------------------------- */
+.pause {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; text-align: center;
+  background: radial-gradient(70% 70% at 50% 45%, rgba(28, 36, 112, .97), rgba(5, 8, 32, .97));
+  animation: fade-in var(--dur-md) ease backwards;
+}
+.pause__flake { font-size: 6rem; line-height: 1; animation: spin 12s linear infinite; filter: drop-shadow(0 0 1rem rgba(191,227,255,.8)); }
+.pause__host { width: 11rem; margin: 0 auto; }
+/* На паузе фон замирает: ничего не отвлекает и ноутбук отдыхает */
+body:has(.pause:not([hidden])) .sky *, body:has(.pause:not([hidden])) .sky *::before, body:has(.pause:not([hidden])) .sky *::after { animation-play-state: paused; }
+.pause__title { font-family: var(--font-display); font-weight: 900; font-size: 4rem; margin-top: 1rem; }
+.pause__text  { color: var(--text-2); font-size: 1.5rem; margin-top: .75rem; }
+
+/* ---------- 12. Доступность: меньше движения -------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+  .sky__aurora::before, .sky__aurora::after, .sky__snow::before, .sky__snow::after,
+  .garland::before, .garland::after, .host__img, .pause__flake { animation: none !important; }
+  .sky__snow { opacity: .5; }
+}

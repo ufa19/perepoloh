@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" role="img" aria-label="Снеговик Пломбир">
+  <defs>
+    <radialGradient id="pb-snow" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef6ff"/><stop offset="1" stop-color="#b9d8f5"/>
+    </radialGradient>
+    <linearGradient id="pb-hat" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#232660"/><stop offset=".4" stop-color="#474da0"/><stop offset="1" stop-color="#1a1c4c"/>
+    </linearGradient>
+    <linearGradient id="pb-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#ffc94a"/><stop offset="1" stop-color="#d98a10"/>
+    </linearGradient>
+    <linearGradient id="pb-carrot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff6a1a"/>
+    </linearGradient>
+    <radialGradient id="pb-shade" cx=".34" cy=".28" r=".78">
+      <stop offset=".58" stop-color="#6f7fe0" stop-opacity="0"/><stop offset=".86" stop-color="#6f7fe0" stop-opacity=".42"/><stop offset="1" stop-color="#b06bff" stop-opacity=".6"/>
+    </radialGradient>
+    <linearGradient id="pb-vest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8364f"/><stop offset="1" stop-color="#8e0f2a"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="290" rx="78" ry="9" fill="#06102e" opacity=".35"/>
+  <!-- руки: левая машет, правая с микрофоном -->
+  <path d="M62 206 L18 170 M34 183 L22 160 M34 183 L12 186" stroke="#4a2c14" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M62 206 L18 170 M34 183 L22 160 M34 183 L12 186" stroke="#a87344" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M178 210 L210 192 M196 200 L204 214" stroke="#4a2c14" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M178 210 L210 192 M196 200 L204 214" stroke="#a87344" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <g transform="translate(208 194) rotate(-24)">
+    <rect x="-6" y="-34" width="12" height="36" rx="5" fill="#2b2f66" stroke="#0c0d28" stroke-width="2.5"/>
+    <circle cx="0" cy="-42" r="12" fill="url(#pb-gold)" stroke="#a8620a" stroke-width="2.5"/>
+    <path d="M-8 -46 h16 M-9 -40 h18" stroke="#a8620a" stroke-width="1.5"/>
+  </g>
+  <!-- тело -->
+  <circle cx="120" cy="226" r="64" fill="url(#pb-snow)" stroke="#9cc3ea" stroke-width="3"/>
+  <circle cx="120" cy="226" r="62.5" fill="url(#pb-shade)"/>
+  <!-- жилет шоумена с золотым кантом -->
+  <path d="M84 177 C62 196 54 226 64 256 C74 278 96 288 116 288.5 L118 214 Z" fill="url(#pb-vest)" stroke="#6e0b20" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M156 177 C178 196 186 226 176 256 C166 278 144 288 124 288.5 L122 214 Z" fill="url(#pb-vest)" stroke="#6e0b20" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M85 180 L117 218 L116 286 M155 180 L123 218 L124 286" fill="none" stroke="url(#pb-gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#ffd978"><circle cx="76" cy="214" r="2"/><circle cx="92" cy="232" r="1.6"/><circle cx="74" cy="244" r="1.6"/><circle cx="98" cy="262" r="2"/><circle cx="164" cy="214" r="2"/><circle cx="148" cy="232" r="1.6"/><circle cx="166" cy="244" r="1.6"/><circle cx="142" cy="262" r="2"/></g>
+  <!-- пуговицы-блёстки -->
+  <circle cx="120" cy="212" r="6.5" fill="url(#pb-gold)" stroke="#8a4a05" stroke-width="2"/>
+  <circle cx="120" cy="236" r="6.5" fill="url(#pb-gold)" stroke="#8a4a05" stroke-width="2"/>
+  <circle cx="120" cy="260" r="6.5" fill="url(#pb-gold)" stroke="#8a4a05" stroke-width="2"/>
+  <!-- голова -->
+  <circle cx="120" cy="124" r="52" fill="url(#pb-snow)" stroke="#9cc3ea" stroke-width="3"/>
+  <circle cx="120" cy="124" r="50.5" fill="url(#pb-shade)"/>
+  <ellipse cx="96" cy="98" rx="14" ry="8" fill="#fff" opacity=".8" transform="rotate(-32 96 98)"/>
+  <!-- бабочка -->
+  <g transform="translate(120 176)">
+    <path d="M0 0 L-30 -15 Q-36 0 -30 15 Z" fill="#e8364f" stroke="#9e1430" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M0 0 L30 -15 Q36 0 30 15 Z" fill="#e8364f" stroke="#9e1430" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="-17" cy="-4" r="2.6" fill="#ffd6de"/><circle cx="-21" cy="6" r="2.2" fill="#ffd6de"/>
+    <circle cx="17" cy="-4" r="2.6" fill="#ffd6de"/><circle cx="21" cy="6" r="2.2" fill="#ffd6de"/>
+    <rect x="-7" y="-8" width="14" height="16" rx="4" fill="#c21f3d" stroke="#9e1430" stroke-width="2.5"/>
+  </g>
+  <!-- цилиндр -->
+  <g transform="rotate(-9 120 76)">
+    <path d="M86 78 L90 18 Q120 10 150 18 L154 78 Z" fill="url(#pb-hat)" stroke="#0c0d28" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M88 56 L152 56 L153 74 L87 74 Z" fill="#e8364f"/><path d="M88 57 H152" stroke="#ffc94a" stroke-width="4.5"/>
+    <ellipse cx="120" cy="79" rx="56" ry="10" fill="#2b2f6e" stroke="#0c0d28" stroke-width="3"/><path d="M70 77 Q120 66 170 77" fill="none" stroke="#7d86e0" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+    <!-- остролист -->
+    <path d="M128 66 q8 -12 22 -8 q-4 4 -2 8 q-10 6 -20 0z" fill="#1fae6e" stroke="#0d6b41" stroke-width="1.5"/>
+    <path d="M128 66 q-2 -14 8 -22 q1 6 5 7 q-2 11 -13 15z" fill="#22c27a" stroke="#0d6b41" stroke-width="1.5"/>
+    <circle cx="126" cy="66" r="4.5" fill="#ff3b5c"/><circle cx="133" cy="70" r="4" fill="#ff3b5c"/>
+    <path d="M97 24 Q99 40 96 54" stroke="#ffffff" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- лицо: обычное -->
+  <ellipse cx="88" cy="140" rx="10" ry="6" fill="#ff8fb0" opacity=".55"/><ellipse cx="152" cy="146" rx="9" ry="5.5" fill="#ff8fb0" opacity=".55"/>
+  <path d="M92 100 q9 -7 18 -2 M130 98 q9 -5 18 2" stroke="#1a1b3a" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <ellipse cx="102" cy="116" rx="8.5" ry="11" fill="#1a1b3a"/><circle cx="104.5" cy="112.5" r="3.4" fill="#fff"/>
+  <ellipse cx="139" cy="116" rx="8.5" ry="11" fill="#1a1b3a"/><circle cx="141.5" cy="112.5" r="3.4" fill="#fff"/>
+  <path d="M118 128 Q122 120 128 124 L170 136 Q172 139 168 140 L124 140 Q114 138 118 128Z" fill="url(#pb-carrot)" stroke="#c4480b" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M138 130 l2 5 M150 133 l1.5 4" stroke="#c4480b" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="#1a1b3a"><circle cx="96" cy="150" r="3.6"/><circle cx="106" cy="157" r="3.6"/><circle cx="118" cy="160" r="3.6"/><circle cx="130" cy="158" r="3.6"/><circle cx="141" cy="152" r="3.6"/></g>
+</svg>

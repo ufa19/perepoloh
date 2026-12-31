@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="Сани с подарками">
+  <defs>
+    <linearGradient id="sl-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff6b7f"/><stop offset="1" stop-color="#b3173a"/>
+    </linearGradient>
+    <linearGradient id="sl-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#ffc94a"/><stop offset="1" stop-color="#d98a10"/>
+    </linearGradient>
+  <radialGradient id="sg-sack" cx=".36" cy=".34" r=".8"><stop offset="0" stop-color="#5fe0b0"/><stop offset=".6" stop-color="#14906c"/><stop offset="1" stop-color="#0a5742"/></radialGradient></defs>
+  <g stroke-linejoin="round">
+    <g transform="rotate(-9 62 62)"><rect x="38" y="36" width="42" height="50" rx="4" fill="#5ab4ff" stroke="#1745a8" stroke-width="3"/><path d="M59 36v50M38 56h42" stroke="#fff" stroke-width="6"/><path d="M59 36q-16 -16 -18 -4q2 8 18 4q16 -16 18 -4q-2 8 -18 4z" fill="#fff" stroke="#1745a8" stroke-width="2"/></g>
+    <path d="M84 84C74 60 84 34 108 26L132 26C152 36 160 62 150 86Z" fill="url(#sg-sack)" stroke="#063b2d" stroke-width="3.5"/>
+    <path d="M104 26Q98 12 108 8Q120 14 132 7Q142 12 134 27Z" fill="#14906c" stroke="#063b2d" stroke-width="3.5"/>
+    <path d="M102 28Q119 35 137 27" fill="none" stroke="url(#sl-gold)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M94 50Q90 62 93 74" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/>
+    <g transform="rotate(12 158 70)"><rect x="142" y="52" width="30" height="34" rx="4" fill="#ffc94a" stroke="#8a4a05" stroke-width="3"/><path d="M157 52v34M142 66h30" stroke="#e8364f" stroke-width="5"/></g>
+  </g>
+  <g transform="translate(0 38)">
+  <!-- полозья -->
+  <path d="M14 92 H168 Q194 92 192 70" fill="none" stroke="url(#sl-gold)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M50 92 V74 M130 92 V74" stroke="url(#sl-gold)" stroke-width="7" stroke-linecap="round"/>
+  <!-- кузов -->
+  <path d="M10 30 Q8 76 40 76 H150 Q172 76 178 52 L182 30 Q160 42 140 40 H40 Q24 40 10 30Z" fill="url(#sl-body)" stroke="#6e0b20" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M26 56 H160" stroke="#ffc94a" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="44" cy="56" r="5" fill="#fff"/><circle cx="94" cy="56" r="5" fill="#fff"/><circle cx="144" cy="56" r="5" fill="#fff"/>
+
+</g>
+</svg>
